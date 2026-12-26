@@ -1,0 +1,31 @@
+appId: com.helpbuddy.desktop
+productName: HelpBuddy
+copyright: Copyright © 2026 HelpBuddy
+directories:
+  output: dist/windows
+  buildResources: build
+files:
+  - dist-web/**/*
+  - electron/main.cjs
+  - electron/preload.cjs
+  - package.json
+  - "!node_modules/**/*"
+extraResources:
+  - from: electron/control.ps1
+    to: control.ps1
+  - from: build/icon.ico
+    to: icon.ico
+asar: true
+compression: maximum
+npmRebuild: false
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: HelpBuddy-${version}-Windows-${arch}.${ext}
+portable:
+  artifactName: HelpBuddy-${version}-Windows-${arch}.${ext}
+  requestExecutionLevel: user
+  unicode: true

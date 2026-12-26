@@ -1,0 +1,14 @@
+node_modules/
+.toolchain/
+dist/
+dist-web/
+build/icon*.png
+build/icon.ico
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/www/
+android/keystore.properties
+android/keystore/
+*.log

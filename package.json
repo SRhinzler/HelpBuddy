@@ -1,0 +1,33 @@
+{
+  "name": "helpbuddy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HelpBuddy - free remote assistance for Windows and Android",
+  "author": "HelpBuddy",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "build:android:web": "npm run build && node scripts/copy-android-assets.mjs",
+    "build:android": "npm run build && node scripts/copy-android-assets.mjs && bash scripts/build-android.sh",
+    "build:windows": "npm run build && npm run icons && node scripts/build-windows.mjs",
+    "build:all": "npm run build && npm run icons && node scripts/copy-android-assets.mjs && bash scripts/build-android.sh && node scripts/build-windows.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "peerjs": "1.5.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "3.0.2",
+    "sharp": "0.35.6",
+    "vite": "8.4.6"
+  }
+}

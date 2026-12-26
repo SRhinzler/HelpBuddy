@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HelpBuddy</string>
+    <string name="accessibility_label">HelpBuddy touch control</string>
+    <string name="accessibility_description">Lets a trusted helper tap and swipe on this screen during a HelpBuddy session. HelpBuddy uses this permission only when you switch on remote control.</string>
+    <string name="notification_channel_name">Screen sharing</string>
+    <string name="notification_channel_description">Shows a reminder while your HelpBuddy screen is shared.</string>
+    <string name="sharing_notification_title">HelpBuddy is sharing your screen</string>
+    <string name="sharing_notification_text">Tap to return to HelpBuddy. Use Stop sharing to end it.</string>
+    <string name="stop_sharing">Stop sharing</string>
+</resources>
