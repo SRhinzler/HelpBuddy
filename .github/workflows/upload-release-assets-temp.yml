@@ -1,0 +1,56 @@
+name: Upload release assets (temporary)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: Staged Android APK URL
+        required: true
+        type: string
+      setup_url:
+        description: Staged Windows setup URL
+        required: true
+        type: string
+      zip_url:
+        description: Staged Windows portable ZIP URL
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download staged assets
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+          SETUP_URL: ${{ inputs.setup_url }}
+          ZIP_URL: ${{ inputs.zip_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fsSL --retry 3 --retry-delay 5 -X POST -o assets/HelpBuddy-Android-1.0.0.apk "$APK_URL"
+          curl -fsSL --retry 3 --retry-delay 5 -X POST -o assets/HelpBuddy-1.0.0-Windows-x64-Setup.exe "$SETUP_URL"
+          curl -fsSL --retry 3 --retry-delay 5 -X POST -o assets/HelpBuddy-1.0.0-Windows-x64-portable.zip "$ZIP_URL"
+
+      - name: Verify SHA-256
+        working-directory: assets
+        run: |
+          set -euo pipefail
+          echo "c25016b690b4962b8bcd32508d8905aa01777e4f08413f9af1922c3388cb76b0  HelpBuddy-Android-1.0.0.apk" | sha256sum -c -
+          echo "8dacdb8612402d9331f4954a724d16cab07952b6afccb975afded97ca9708014  HelpBuddy-1.0.0-Windows-x64-Setup.exe" | sha256sum -c -
+          echo "2e24745af249c63d95da8d0c9d975090a860811c94a2dda298ba4796fdb27d55  HelpBuddy-1.0.0-Windows-x64-portable.zip" | sha256sum -c -
+          ls -lh
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.0.0 \
+            assets/HelpBuddy-Android-1.0.0.apk \
+            assets/HelpBuddy-1.0.0-Windows-x64-Setup.exe \
+            assets/HelpBuddy-1.0.0-Windows-x64-portable.zip \
+            --clobber
