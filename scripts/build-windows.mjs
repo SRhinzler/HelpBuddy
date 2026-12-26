@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const version = '1.0.0';
+const version = '2.0.0';
 
 function run(command, args, { allowFailure = false, cwd = root, quiet = false, env = {} } = {}) {
   const result = spawnSync(command, args, {

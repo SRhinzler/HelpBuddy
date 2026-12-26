@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { vkForCode } from '../lib/keymap';
-import { AlertIcon, LockIcon } from './Icons';
+import { AlertIcon, KeyIcon, LockIcon } from './Icons';
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 
@@ -47,6 +47,8 @@ export default function RemoteStage({
   control,
   sendControl,
   captureError,
+  passwordWrong,
+  onSubmitPassword,
 }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
@@ -56,6 +58,20 @@ export default function RemoteStage({
   const wheelRef = useRef({ accum: 0, lastAt: 0 });
   const [hasFrame, setHasFrame] = useState(false);
   const [remoteSize, setRemoteSize] = useState(null);
+  const [passwordText, setPasswordText] = useState('');
+
+  const showPassword = viewerStatus === 'password';
+
+  useEffect(() => {
+    if (!showPassword) setPasswordText('');
+  }, [showPassword]);
+
+  const submitPassword = (event) => {
+    event.preventDefault();
+    const value = passwordText.replace(/\D/g, '').slice(0, 6);
+    if (value.length !== 6) return;
+    onSubmitPassword?.(value);
+  };
 
   const ready = viewerStatus === 'connected';
   const canControl = ready && Boolean(control?.allowed);
@@ -269,6 +285,7 @@ export default function RemoteStage({
 
   const showConnecting = viewerStatus === 'connecting';
   const showWaiting = viewerStatus === 'waiting';
+  const passwordFormatted = [passwordText.slice(0, 3), passwordText.slice(3, 6)].filter(Boolean).join(' ');
 
   return (
     <div
@@ -331,6 +348,36 @@ export default function RemoteStage({
             <h2>Waiting for approval</h2>
             <p>The host must accept your request. Only they can let you in.</p>
           </div>
+        </div>
+      )}
+
+      {showPassword && (
+        <div className="stage-overlay password-overlay">
+          <form className="overlay-card password-card" onSubmit={submitPassword}>
+            <span className="overlay-icon password-icon"><KeyIcon width={24} height={24} /></span>
+            <h2>Unattended password needed</h2>
+            <p>
+              This device needs its unattended access password. Enter the 6-digit password set on that device.
+            </p>
+            <label className="password-label" htmlFor="remote-password">Unattended password</label>
+            <input
+              id="remote-password"
+              className="password-input"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="000 000"
+              maxLength={7}
+              value={passwordFormatted}
+              onChange={(event) => setPasswordText(event.target.value.replace(/\D/g, '').slice(0, 6))}
+              autoFocus
+            />
+            {passwordWrong && (
+              <p className="password-error" role="alert">That password is not correct. Try again.</p>
+            )}
+            <button type="submit" className="btn btn-primary btn-wide" disabled={passwordText.length !== 6}>
+              Send password
+            </button>
+          </form>
         </div>
       )}
 

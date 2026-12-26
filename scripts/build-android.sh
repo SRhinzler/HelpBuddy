@@ -68,7 +68,7 @@ if [ ! -f "$APK" ]; then
 fi
 
 mkdir -p "$ROOT/dist"
-cp "$APK" "$ROOT/dist/HelpBuddy-Android-1.0.0.apk"
+cp "$APK" "$ROOT/dist/HelpBuddy-Android-2.0.0.apk"
 cp "$APK" "$ROOT/dist/HelpBuddy.apk"
 
-echo "Android APK: $ROOT/dist/HelpBuddy-Android-1.0.0.apk"
+echo "Android APK: $ROOT/dist/HelpBuddy-Android-2.0.0.apk"

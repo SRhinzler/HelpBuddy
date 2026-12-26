@@ -786,7 +786,7 @@ input:focus-visible,
 
 .code-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 13px;
   margin: 17px 0 13px;
 }

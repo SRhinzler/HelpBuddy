@@ -140,3 +140,63 @@ export function LinkIcon(props) {
     </svg>
   );
 }
+
+export function SunIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+    </svg>
+  );
+}
+
+export function MoonIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20.5 14.2A8.4 8.4 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+    </svg>
+  );
+}
+
+export function MaximizeIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" />
+    </svg>
+  );
+}
+
+export function MinimizeIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4" />
+    </svg>
+  );
+}
+
+export function HistoryIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.2" />
+      <path d="M3.5 3.8v4.4h4.4M12 7.8V12l2.9 1.8" />
+    </svg>
+  );
+}
+
+export function KeyIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="8" cy="15.5" r="4.2" />
+      <path d="m11 12.5 8.5-8.5M16.5 7l2.5 2.5M14 9.5l2 2" />
+    </svg>
+  );
+}
+
+export function DeviceIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="6" y="2.5" width="12" height="19" rx="2.8" />
+      <path d="M10.5 18.2h3" />
+    </svg>
+  );
+}

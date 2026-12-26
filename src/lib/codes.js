@@ -6,10 +6,16 @@ const randomDigits = (count) => {
   return out;
 };
 
-export const newSessionId = () => randomDigits(9);
-export const newSessionPassword = () => randomDigits(6);
+export const newDeviceId = () => {
+  let id = randomDigits(9);
+  while (id.startsWith('0')) id = randomDigits(9);
+  return id;
+};
 
-export const peerIdFor = (id) => `hb-${String(id).replace(/\D/g, '')}`;
+export const isValidId = (value) => /^\d{9}$/.test(String(value ?? ''));
+export const isValidPassword = (value) => /^\d{6}$/.test(String(value ?? ''));
+
+export const peerIdFor = (id) => `hb2-${String(id).replace(/\D/g, '')}`;
 
 export const digitsOnly = (value, max = 9) =>
   String(value || '').replace(/\D/g, '').slice(0, max);

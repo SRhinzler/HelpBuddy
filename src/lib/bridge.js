@@ -153,7 +153,7 @@ export function startVideoFramePipeline(stream, onFrame, onError) {
     if (now - lastAt < 75) return;
     lastAt = now;
 
-    const maxEdge = 1440;
+    const maxEdge = 1600;
     const scale = Math.min(1, maxEdge / Math.max(video.videoWidth, video.videoHeight));
     const width = Math.max(2, Math.round(video.videoWidth * scale));
     const height = Math.max(2, Math.round(video.videoHeight * scale));
@@ -174,7 +174,7 @@ export function startVideoFramePipeline(stream, onFrame, onError) {
         }
       },
       'image/jpeg',
-      0.6,
+      0.68,
     );
   };
 

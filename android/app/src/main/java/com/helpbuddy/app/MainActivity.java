@@ -1,13 +1,18 @@
 package com.helpbuddy.app;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
@@ -26,6 +31,8 @@ public class MainActivity extends Activity {
     private static final String TAG = "HelpBuddy";
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/www/index.html";
     private static final int REQUEST_CAPTURE = 4201;
+    private static final String PREFS = "helpbuddy";
+    private static final String PREF_DEVICE_ID = "device_id";
 
     private static volatile MainActivity instance;
 
@@ -162,6 +169,36 @@ public class MainActivity extends Activity {
         });
     }
 
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private void setFullscreenInternal(final boolean on) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            if (on) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            } else {
+                controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            if (on) {
+                decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            } else {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        }
+    }
+
     private void setKeepScreenOnInternal(boolean on) {
         if (on) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -209,6 +246,33 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setKeepScreenOn(final boolean on) {
             runOnUiThread(() -> setKeepScreenOnInternal(on));
+        }
+
+        @JavascriptInterface
+        public String getDeviceId() {
+            return prefs().getString(PREF_DEVICE_ID, "");
+        }
+
+        @JavascriptInterface
+        public void storeDeviceId(final String id) {
+            if (id == null || !id.matches("\\d{9}")) return;
+            prefs().edit().putString(PREF_DEVICE_ID, id).apply();
+        }
+
+        @JavascriptInterface
+        public String getDeviceName() {
+            String manufacturer = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
+            String model = Build.MODEL == null ? "" : Build.MODEL.trim();
+            if (model.isEmpty()) return "Android device";
+            if (!manufacturer.isEmpty() && !model.toLowerCase().startsWith(manufacturer.toLowerCase())) {
+                return (manufacturer + " " + model).trim();
+            }
+            return model;
+        }
+
+        @JavascriptInterface
+        public void setFullscreen(final boolean on) {
+            runOnUiThread(() -> setFullscreenInternal(on));
         }
 
         @JavascriptInterface

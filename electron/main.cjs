@@ -2,6 +2,8 @@ const { app, BrowserWindow, ipcMain, desktopCapturer, shell } = require('electro
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
+const crypto = require('node:crypto');
 
 let mainWindow = null;
 let controlProcess = null;
@@ -13,6 +15,53 @@ const devUrl = process.env.HELPBUDDY_DEV_URL || 'http://localhost:3000';
 function helperPath() {
   if (app.isPackaged) return path.join(process.resourcesPath, 'control.ps1');
   return path.join(__dirname, 'control.ps1');
+}
+
+function deviceFilePath() {
+  return path.join(app.getPath('userData'), 'device.json');
+}
+
+function newDeviceId() {
+  let id = '';
+  do {
+    id = '';
+    for (let i = 0; i < 9; i += 1) id += String(crypto.randomInt(0, 10));
+  } while (id.startsWith('0'));
+  return id;
+}
+
+function readDeviceInfo() {
+  const name = (os.hostname() || '').trim().slice(0, 48) || 'Windows PC';
+  let saved = {};
+  try {
+    saved = JSON.parse(fs.readFileSync(deviceFilePath(), 'utf8')) || {};
+  } catch {
+    saved = {};
+  }
+  let id = String(saved.id || '');
+  if (!/^\d{9}$/.test(id)) {
+    id = newDeviceId();
+    try {
+      fs.mkdirSync(path.dirname(deviceFilePath()), { recursive: true });
+      fs.writeFileSync(deviceFilePath(), JSON.stringify({ id, name }, null, 2));
+    } catch {
+      // The ID still works for this run, but it may change after a restart.
+    }
+  }
+  return { id, name };
+}
+
+function writeDeviceId(id) {
+  if (!/^\d{9}$/.test(String(id || ''))) return readDeviceInfo();
+  const current = readDeviceInfo();
+  const next = { id: String(id), name: current.name };
+  try {
+    fs.mkdirSync(path.dirname(deviceFilePath()), { recursive: true });
+    fs.writeFileSync(deviceFilePath(), JSON.stringify(next, null, 2));
+  } catch {
+    // Keep running with the new ID for this session.
+  }
+  return next;
 }
 
 function createWindow() {
@@ -39,6 +88,12 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.on('enter-full-screen', () => {
+    if (mainWindow) mainWindow.webContents.send('hb:fullscreen-changed', true);
+  });
+  mainWindow.on('leave-full-screen', () => {
+    if (mainWindow) mainWindow.webContents.send('hb:fullscreen-changed', false);
+  });
   mainWindow.on('closed', () => {
     mainWindow = null;
     stopControl();
@@ -146,6 +201,17 @@ function setupIpc() {
       fetchWindowIcons: false,
     });
     return sources.map((source) => ({ id: source.id, name: source.name }));
+  });
+
+  ipcMain.handle('hb:device-info', async () => readDeviceInfo());
+
+  ipcMain.handle('hb:set-device-id', async (_event, id) => writeDeviceId(id).id);
+
+  ipcMain.handle('hb:set-fullscreen', async (event, on) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return false;
+    win.setFullScreen(Boolean(on));
+    return win.isFullScreen();
   });
 
   ipcMain.handle('hb:control-start', async () => startControl());

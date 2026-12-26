@@ -3,7 +3,7 @@ Unicode true
 !include "FileFunc.nsh"
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.0.0"
+  !define APP_VERSION "2.0.0"
 !endif
 !ifndef STAGE
   !define STAGE "dist/windows/win-unpacked"
@@ -26,7 +26,7 @@ SetCompressor /SOLID lzma
 ShowInstDetails show
 ShowUninstDetails show
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey "ProductName" "HelpBuddy"
 VIAddVersionKey "FileDescription" "HelpBuddy remote assistance installer"
 VIAddVersionKey "FileVersion" "${APP_VERSION}.0"
